@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>拼音打字练习 - Pinyin Typing Practice</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: #333;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 800px;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 2.5rem;
+        }
+        
+        .subtitle {
+            color: #7f8c8d;
+            margin-bottom: 30px;
+            font-size: 1.2rem;
+        }
+        
+        .instructions {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: left;
+            margin-bottom: 30px;
+        }
+        
+        .instructions h3 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        
+        .instructions p {
+            margin-bottom: 10px;
+            line-height: 1.5;
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 30px;
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+        }
+        
+        .stat-item {
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #3498db;
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            color: #7f8c8d;
+        }
+        
+        .game-area {
+            margin-bottom: 30px;
+        }
+        
+        .pinyin-display {
+            font-size: 1.8rem;
+            color: #e74c3c;
+            margin-bottom: 20px;
+            font-weight: bold;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .hint {
+            font-size: 1.2rem;
+            color: #95a5a6;
+            margin-bottom: 15px;
+            min-height: 40px;
+        }
+        
+        .input-area {
+            position: relative;
+            margin-bottom: 20px;
+        }
+        
+        #user-input {
+            width: 100%;
+            padding: 15px;
+            font-size: 1.5rem;
+            border: 2px solid #bdc3c7;
+            border-radius: 10px;
+            text-align: center;
+            transition: border-color 0.3s;
+        }
+        
+        #user-input:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+        
+        #user-input.error {
+            border-color: #e74c3c;
+            background-color: #ffeaea;
+        }
+        
+        .error-message {
+            color: #e74c3c;
+            font-size: 1rem;
+            margin-top: 10px;
+            min-height: 25px;
+        }
+        
+        .correct-answer {
+            color: #2ecc71;
+            font-size: 1.2rem;
+            margin-top: 10px;
+            font-weight: bold;
+        }
+        
+        .progress-bar {
+            height: 10px;
+            background-color: #ecf0f1;
+            border-radius: 5px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            background-color: #2ecc71;
+            width: 0%;
+            transition: width 0.5s;
+        }
+        
+        .btn {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            font-size: 1.1rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            margin: 0 10px;
+        }
+        
+        .btn:hover {
+            background-color: #2980b9;
+        }
+        
+        .btn-restart {
+            background-color: #e74c3c;
+        }
+        
+        .btn-restart:hover {
+            background-color: #c0392b;
+        }
+        
+        .completed {
+            color: #2ecc71;
+            font-size: 1.5rem;
+            margin: 20px 0;
+            font-weight: bold;
+        }
+        
+        @media (max-width: 600px) {
+            .container {
+                padding: 15px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .pinyin-display {
+                font-size: 1.4rem;
+            }
+            
+            #user-input {
+                font-size: 1.2rem;
+            }
+            
+            .stats {
+                flex-direction: column;
+                gap: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>拼音打字练习</h1>
+        <div class="subtitle">Pinyin Typing Practice Game</div>
+        
+        <div class="instructions">
+            <h3>游戏说明 / Instructions</h3>
+            <p>1. 根据拼音输入正确的汉字句子 / Type the correct Chinese sentence based on the Pinyin</p>
+            <p>2. 包括标点符号 / Include punctuation marks</p>
+            <p>3. 如果输入错误，会显示错误位置和正确答案 / If you make a mistake, the error position and correct answer will be shown</p>
+            <p>4. 必须修正错误后才能继续 / You must correct the error before continuing</p>
+            <p>5. 完成后点击"下一题"继续 / Click "Next" after completing each sentence</p>
+        </div>
+        
+        <div class="stats">
+            <div class="stat-item">
+                <div class="stat-value" id="timer">00:00</div>
+                <div class="stat-label">时间 / Time</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="current">1</div>
+                <div class="stat-label">当前 / Current</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="total">7</div>
+                <div class="stat-label">总数 / Total</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="accuracy">100%</div>
+                <div class="stat-label">准确率 / Accuracy</div>
+            </div>
+        </div>
+        
+        <div class="progress-bar">
+            <div class="progress" id="progress"></div>
+        </div>
+        
+        <div class="game-area">
+            <div class="pinyin-display" id="pinyin-display">wǒ xiǎng zuò yī shēng。</div>
+            <div class="hint" id="hint">我想做医生。</div>
+            
+            <div class="input-area">
+                <input type="text" id="user-input" placeholder="在这里输入汉字 / Type Chinese characters here" autocomplete="off">
+                <div class="error-message" id="error-message"></div>
+                <div class="correct-answer" id="correct-answer"></div>
+            </div>
+            
+            <button class="btn" id="next-btn" disabled>下一题 / Next</button>
+            <button class="btn btn-restart" id="restart-btn">重新开始 / Restart</button>
+        </div>
+    </div>
+
+    <script>
+        // 句子数据 / Sentence data
+        const sentences = [
+            { pinyin: "wǒ xiǎng zuò yī shēng。", text: "我想做医生。" },
+            { pinyin: "wǒ xiǎng zuò lǎo shī。", text: "我想做老师。" },
+            { pinyin: "wǒ xiǎng zuò yǎn yuán。", text: "我想做演员。" },
+            { pinyin: "wǒ xiǎng zuò chú shī。", text: "我想做厨师。" },
+            { pinyin: "wǒ xiǎng zuò jǐng chá。", text: "我想做警察。" },
+            { pinyin: "wǒ xiǎng zuò gōng chéng shī。", text: "我想做工程师。" },
+            { pinyin: "nǐ xiǎng zuò shén me？", text: "你想做什么？" }
+        ];
+
+        // 游戏状态 / Game state
+        let currentSentenceIndex = 0;
+        let startTime;
+        let timerInterval;
+        let errors = 0;
+        let totalTyped = 0;
+
+        // DOM元素 / DOM elements
+        const pinyinDisplay = document.getElementById('pinyin-display');
+        const hintDisplay = document.getElementById('hint');
+        const userInput = document.getElementById('user-input');
+        const errorMessage = document.getElementById('error-message');
+        const correctAnswer = document.getElementById('correct-answer');
+        const nextBtn = document.getElementById('next-btn');
+        const restartBtn = document.getElementById('restart-btn');
+        const timerDisplay = document.getElementById('timer');
+        const currentDisplay = document.getElementById('current');
+        const totalDisplay = document.getElementById('total');
+        const accuracyDisplay = document.getElementById('accuracy');
+        const progressBar = document.getElementById('progress');
+
+        // 初始化游戏 / Initialize game
+        function initGame() {
+            currentSentenceIndex = 0;
+            errors = 0;
+            totalTyped = 0;
+            updateStats();
+            loadSentence();
+            startTimer();
+            
+            // 事件监听 / Event listeners
+            userInput.addEventListener('input', checkInput);
+            nextBtn.addEventListener('click', nextSentence);
+            restartBtn.addEventListener('click', restartGame);
+            
+            // 聚焦输入框 / Focus input field
+            userInput.focus();
+        }
+
+        // 加载当前句子 / Load current sentence
+        function loadSentence() {
+            const sentence = sentences[currentSentenceIndex];
+            pinyinDisplay.textContent = sentence.pinyin;
+            hintDisplay.textContent = sentence.text;
+            userInput.value = '';
+            userInput.classList.remove('error');
+            errorMessage.textContent = '';
+            correctAnswer.textContent = '';
+            nextBtn.disabled = true;
+            
+            // 更新进度 / Update progress
+            currentDisplay.textContent = currentSentenceIndex + 1;
+            progressBar.style.width = `${(currentSentenceIndex / sentences.length) * 100}%`;
+        }
+
+        // 检查输入 / Check input
+        function checkInput() {
+            const sentence = sentences[currentSentenceIndex];
+            const input = userInput.value;
+            totalTyped++;
+            
+            // 检查是否完全匹配 / Check if input matches exactly
+            if (input === sentence.text) {
+                userInput.classList.remove('error');
+                errorMessage.textContent = '';
+                correctAnswer.textContent = '';
+                nextBtn.disabled = false;
+            } else {
+                // 找出第一个错误字符 / Find first incorrect character
+                let errorIndex = -1;
+                for (let i = 0; i < input.length; i++) {
+                    if (i >= sentence.text.length || input[i] !== sentence.text[i]) {
+                        errorIndex = i;
+                        break;
+                    }
+                }
+                
+                // 如果输入比正确答案长 / If input is longer than correct answer
+                if (errorIndex === -1 && input.length > sentence.text.length) {
+                    errorIndex = sentence.text.length;
+                }
+                
+                // 显示错误信息 / Show error message
+                if (errorIndex !== -1) {
+                    userInput.classList.add('error');
+                    const errorChar = input[errorIndex] || '空';
+                    errorMessage.textContent = `错误: 第${errorIndex + 1}个字符 "${errorChar}" 不正确 / Error: Character ${errorIndex + 1} "${errorChar}" is incorrect`;
+                    correctAnswer.textContent = `正确答案: ${sentence.text} / Correct answer: ${sentence.text}`;
+                    errors++;
+                    updateStats();
+                } else {
+                    userInput.classList.remove('error');
+                    errorMessage.textContent = '';
+                    correctAnswer.textContent = '';
+                }
+                
+                nextBtn.disabled = true;
+            }
+        }
+
+        // 下一题 / Next sentence
+        function nextSentence() {
+            currentSentenceIndex++;
+            
+            if (currentSentenceIndex < sentences.length) {
+                loadSentence();
+            } else {
+                // 游戏完成 / Game completed
+                clearInterval(timerInterval);
+                pinyinDisplay.textContent = "恭喜！你完成了所有句子！";
+                hintDisplay.textContent = "Congratulations! You've completed all sentences!";
+                userInput.style.display = 'none';
+                nextBtn.style.display = 'none';
+                errorMessage.textContent = '';
+                correctAnswer.textContent = '';
+                
+                // 显示完成信息 / Show completion message
+                const completionMsg = document.createElement('div');
+                completionMsg.className = 'completed';
+                completionMsg.textContent = `完成时间: ${timerDisplay.textContent} | 准确率: ${accuracyDisplay.textContent}`;
+                document.querySelector('.game-area').appendChild(completionMsg);
+            }
+        }
+
+        // 重新开始游戏 / Restart game
+        function restartGame() {
+            clearInterval(timerInterval);
+            userInput.style.display = 'block';
+            nextBtn.style.display = 'inline-block';
+            const completionMsg = document.querySelector('.completed');
+            if (completionMsg) {
+                completionMsg.remove();
+            }
+            initGame();
+        }
+
+        // 启动计时器 / Start timer
+        function startTimer() {
+            startTime = new Date();
+            timerInterval = setInterval(updateTimer, 1000);
+        }
+
+        // 更新计时器 / Update timer
+        function updateTimer() {
+            const currentTime = new Date();
+            const elapsedTime = Math.floor((currentTime - startTime) / 1000);
+            const minutes = Math.floor(elapsedTime / 60).toString().padStart(2, '0');
+            const seconds = (elapsedTime % 60).toString().padStart(2, '0');
+            timerDisplay.textContent = `${minutes}:${seconds}`;
+        }
+
+        // 更新统计信息 / Update statistics
+        function updateStats() {
+            const accuracy = totalTyped > 0 ? Math.round(((totalTyped - errors) / totalTyped) * 100) : 100;
+            accuracyDisplay.textContent = `${accuracy}%`;
+        }
+
+        // 初始化游戏 / Initialize game on load
+        window.onload = initGame;
+    </script>
+</body>
+</html>
